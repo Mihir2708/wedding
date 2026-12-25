@@ -2,10 +2,11 @@
 
 import { Canvas, useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { NeutralToneMapping, PCFShadowMap } from "three";
 import Director from "./Director";
 import Later from "./Later";
+import { disposeBaked, reflections } from "./lib/baked";
 import { disposeMaterials } from "./lib/materials";
 import { getQuality } from "./lib/quality";
 import { watchSlots } from "./lib/slots";
@@ -64,7 +65,7 @@ function Conductor() {
     const { gl, scene, camera } = get();
     gl.debug.checkShaderErrors = process.env.NODE_ENV === "development";
     gl.shadowMap.autoUpdate = false;
-    gl.compileAsync(scene, camera).then(() => {
+    reflections().then(() => gl.compileAsync(scene, camera)).then(() => {
       if (!live) return;
       gsap.ticker.add(render);
       gsap.delayedCall(0.1, () => {
@@ -88,7 +89,10 @@ function Conductor() {
 export default function StageCanvas() {
   const quality = getQuality();
   useEffect(() => watchSlots(), []);
-  useEffect(() => disposeMaterials, []);
+  useEffect(() => () => { disposeMaterials(); disposeBaked(); }, []);
+  /* The visitor waits only for the scene in front of them. The other is built
+     afterwards, before the camera gets there. */
+  const [atPalace] = useState(() => (document.getElementById("hero")?.getBoundingClientRect().bottom ?? 1) > 0);
   return (
     <Canvas
       frameloop="never"
@@ -97,16 +101,18 @@ export default function StageCanvas() {
       camera={{ position: [0, 0, HOME.z], fov: HOME.fov, near: 0.1, far: 90 }}
       gl={{ antialias: true, powerPreference: "high-performance", toneMapping: NeutralToneMapping, toneMappingExposure: 0.95 }}
     >
+      <Director />
+      <Lighting />
+      <Sky />
+      <FallingPetals />
+      <GoldDust />
       <Suspense fallback={null}>
-        <Director />
-        <Lighting />
-        <Sky />
-        <PalaceScene />
-        <PaperScene />
-        <Later wait={8500}><VillageScene key="village" /></Later>
-        <FallingPetals />
-        <GoldDust />
+        {atPalace ? <PalaceScene /> : <PaperScene />}
         <Conductor />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Later wait={5600}>{atPalace ? <PaperScene key="paper" wait={300} /> : <PalaceScene key="palace" />}</Later>
+        <Later wait={8500}><VillageScene key="village" /></Later>
       </Suspense>
     </Canvas>
   );

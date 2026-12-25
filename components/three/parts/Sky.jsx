@@ -13,7 +13,14 @@ function cloudNoise(size = 256) {
     const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
     return n - Math.floor(n);
   };
-  const layer = (x, y, seed) => {
+  /* The corner values repeat across the tile, so each is worked out once. */
+  const lattices = (seed) => Array.from({ length: 6 }, (_, octave) => {
+    const cells = 4 << octave;
+    return Float64Array.from({ length: cells * cells }, (__, i) => hash(i % cells, Math.floor(i / cells), seed + octave));
+  });
+  const red = lattices(3);
+  const green = lattices(41);
+  const layer = (x, y, corners) => {
     let sum = 0;
     let weight = 0.5;
     let cells = 4;
@@ -24,8 +31,11 @@ function cloudNoise(size = 256) {
       const iy = Math.floor(fy);
       const sx = (fx - ix) ** 2 * (3 - 2 * (fx - ix));
       const sy = (fy - iy) ** 2 * (3 - 2 * (fy - iy));
-      const at = (a, b) => hash((ix + a) % cells, (iy + b) % cells, seed + octave);
-      sum += weight * ((at(0, 0) * (1 - sx) + at(1, 0) * sx) * (1 - sy) + (at(0, 1) * (1 - sx) + at(1, 1) * sx) * sy);
+      const grid = corners[octave];
+      const right = (ix + 1) % cells;
+      const top = iy * cells;
+      const low = ((iy + 1) % cells) * cells;
+      sum += weight * ((grid[top + ix] * (1 - sx) + grid[top + right] * sx) * (1 - sy) + (grid[low + ix] * (1 - sx) + grid[low + right] * sx) * sy);
       weight *= 0.5;
       cells *= 2;
     }
@@ -34,8 +44,8 @@ function cloudNoise(size = 256) {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = (y * size + x) * 4;
-      data[i] = layer(x, y, 3) * 255;
-      data[i + 1] = layer(x, y, 41) * 255;
+      data[i] = layer(x, y, red) * 255;
+      data[i + 1] = layer(x, y, green) * 255;
       data[i + 3] = 255;
     }
   }

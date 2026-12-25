@@ -82,7 +82,7 @@ export default function Navbar() {
       {/* Kept apart from the menu: backdrop-filter would trap its fixed overlay. */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 border-b border-gold/50 bg-ivory/75 backdrop-blur-md transition-opacity duration-500 ${
+        className={`absolute inset-0 border-b border-gold/50 bg-ivory/88 transition-opacity duration-500 ${
           scrolled && !isOpen ? "opacity-100" : "opacity-0"
         }`}
       />

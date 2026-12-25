@@ -13,7 +13,7 @@ import { backcloth, gold, ruby, rubyPanel, teak } from "../lib/materials";
 import { Pendulum } from "../lib/pendulum";
 import { prefersReducedMotion } from "../lib/quality";
 import { getSlot, readTrack } from "../lib/slots";
-import { pointer, stage, useHomeView, VIEW_HEIGHT } from "../lib/stage";
+import { pointer, stage, useHomeView } from "../lib/stage";
 import Arrival from "../parts/Arrival";
 import { PaperWall } from "../parts/Atmosphere";
 import Ceremony from "../parts/Ceremonies";
@@ -277,7 +277,7 @@ function SlotPanel({ name, cueName, shapes, axis, ...props }) {
   );
 }
 
-export default function PaperScene() {
+export default function PaperScene({ wait }) {
   use(titleFont());
   const group = useRef(null);
   useFrame(() => { group.current.visible = here(); }, -2);
@@ -285,7 +285,7 @@ export default function PaperScene() {
     <group ref={group}>
       <PaperWall />
       <CornerMandalas />
-      <Later>
+      <Later wait={wait}>
         <InSlot key="emblem" name="emblem" width={2} height={2}><Emblem cueName="emblem" /></InSlot>
         <InSlot key="date" name="date" width={4.6} height={2.8}><HangingWindow cueName="date" /></InSlot>
         {arches.map((colour, i) => (

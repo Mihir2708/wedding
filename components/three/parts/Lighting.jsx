@@ -1,12 +1,12 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import { Color } from "three";
 import { between, cue } from "@/lib/cues";
 import { getQuality } from "../lib/quality";
 import { homeView, stage } from "../lib/stage";
+import Reflections from "./Reflections";
 
 const preset = (key, keyColor, from, sky, ground, hemi, fill, fillColor, env) => ({
   key, keyColor: new Color(keyColor), from, sky: new Color(sky), ground: new Color(ground), hemi, fill, fillColor: new Color(fillColor), env,
@@ -81,14 +81,7 @@ export default function Lighting() {
       <directionalLight ref={key} castShadow shadow-mapSize={[shadowSize, shadowSize]} shadow-radius={4} shadow-bias={-0.0005} shadow-normalBias={0.025} />
       <directionalLight ref={fill} position={[7, 1, 6]} />
       <pointLight ref={lamp} distance={9} decay={1.6} />
-      <Environment resolution={128} frames={1}>
-        <color attach="background" args={["#3a2114"]} />
-        <Lightformer form="rect" intensity={5} color="#fff1d6" position={[-5, 4, 4]} scale={[5, 5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={2.2} color="#ffd9a6" position={[5, 1, 4]} scale={[2.5, 7, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={3} color="#ffffff" position={[0, 6, -2]} scale={[9, 2, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.4} color="#ffcf9a" position={[0, -5, 3]} scale={[9, 2.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="circle" intensity={2.5} color="#fff6e8" position={[1, 1.5, 8]} scale={2.4} target={[0, 0, 0]} />
-      </Environment>
+      <Reflections />
     </>
   );
 }

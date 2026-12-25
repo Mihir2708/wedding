@@ -1,0 +1,10 @@
+{
+  "core": "/models/palace-core.glb?v=a789edda74",
+  "fine": "/models/palace-fine.glb?v=9df1bd311f",
+  "phone": "/models/palace-phone.glb?v=782a25cd08",
+  "reflections": "/models/reflections.bin?v=cc15c86a06",
+  "reflectionsSize": [
+    256,
+    6
+  ]
+}

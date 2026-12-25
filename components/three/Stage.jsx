@@ -2,13 +2,26 @@
 
 import dynamic from "next/dynamic";
 import { Component, useEffect, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
+import files from "./lib/baked.json";
 import { supportsWebGL } from "./lib/quality";
 
 const StageCanvas = dynamic(() => import("./StageCanvas"), { ssr: false });
 
 let supported;
-const subscribe = () => () => {};
-const readSupport = () => (supported ??= supportsWebGL());
+/* Starting the graphics card takes a moment, so the page is painted first. */
+const subscribe = (changed) => {
+  if (supported !== undefined) return () => {};
+  let timer;
+  const frame = requestAnimationFrame(() => {
+    timer = setTimeout(() => {
+      supported = supportsWebGL();
+      changed();
+    });
+  });
+  return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+};
+const readSupport = () => supported ?? null;
 
 /* "none" tells the page to go ahead with its still artwork. */
 const goStill = () => {
@@ -35,6 +48,7 @@ class StageBoundary extends Component {
 
 /** The one shared canvas, fixed behind the page, under a veil of light. */
 export default function Stage() {
+  [files.core, files.reflections].forEach((url) => preload(url, { as: "fetch", crossOrigin: "anonymous" }));
   const canRender = useSyncExternalStore(subscribe, readSupport, () => null);
   useEffect(() => {
     if (canRender === false) goStill();

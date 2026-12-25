@@ -1,9 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { use, useMemo, useRef } from "react";
 import { Color, Float32BufferAttribute, PlaneGeometry } from "three";
 import { cue } from "@/lib/cues";
+import { palaceCore } from "../lib/baked";
 import { cuspedArch, turned } from "../lib/geometry";
 import { gold, sandstone } from "../lib/materials";
 import { stage } from "../lib/stage";
@@ -72,6 +73,7 @@ const toran = cuspedArch({ width: 1.5, rise: 0.9, foils: 11, detail: 4 })
 
 /** First scene: sunrise over the palace, then down its face and in at the gate. */
 export default function PalaceScene() {
+  use(palaceCore()); // before anything is made, so nothing is made twice
   const group = useRef(null);
   useFrame(() => { group.current.visible = here(); }, -2);
   return (
