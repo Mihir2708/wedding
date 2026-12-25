@@ -1,6 +1,6 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { DoubleSide, MathUtils, MeshStandardMaterial, Object3D } from "three";
 import { between } from "@/lib/cues";
@@ -86,7 +86,7 @@ export default function PeacockLamp({ track, scale = 0.72 }) {
     const { top, height: tall } = element.getBoundingClientRect();
     const through = MathUtils.clamp((screen.height * 0.6 - top) / (tall - screen.height * 0.2), 0, 1);
     /* Pinned to the screen for the whole section, not to its first screen. */
-    const lowered = between(through, 0, 0.07) - between(through, 0.93, 1);
+    const lowered = between(through, 0.075, 0.13) - between(through, 0.93, 1);
     hang.current.parent.position.y = 0;
     swing.step(time, delta);
     hang.current.position.set(portrait ? width * 0.36 : Math.sin(through * 7 * Math.PI) * width * 0.035, // leans away from each scroll

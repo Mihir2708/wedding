@@ -14,6 +14,7 @@ export const useHomeView = () => homeView(useThree((state) => state.size));
 export const stage = {
   world: "palace", // "palace", "paper" or "village"
   ready: false,
+  loading: 0, // groups of pieces still being built
   day: 0, // 0 dawn … 1 full morning, or 0 afternoon … 1 dusk in the village
   glow: { x: 0, y: 0, z: 2, intensity: 0, color: "#ffb45e" }, // the one warm lamp
 };

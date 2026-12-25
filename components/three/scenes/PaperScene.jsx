@@ -42,7 +42,7 @@ function CornerMandalas() {
   const narrow = width < height * 1.45;
   const lower = narrow ? Math.min(width * 0.36, height * 0.4) : Math.min(height * 0.42, width * 0.25);
   const upper = lower * 0.8;
-  const [inLow, inHigh] = narrow ? [-0.72, -0.62] : [-0.2, -0.18];
+  const [inLow, inHigh] = narrow ? [-0.78, -0.77] : [-0.55, -0.4];
   const top = narrow ? height * 0.3 : height / 2 - upper * 0.12;
   const discs = useRef([]);
   const eased = useRef({ back: 0, scroll: 0 });
@@ -109,7 +109,7 @@ function HangingWindow({ cueName }) {
     const come = settle(p, 0, 0.42, 1.1);
     swing.step(clock.elapsedTime, Math.min(delta, 0.05));
     const quiet = 1 - between(p, 0.4, 0.62) * 0.82; // steadier once there is text on it
-    all.current.position.y = 2 + (1 - come) * 6;
+    all.current.position.y = 2 - (1 - come) * 3.4; // rises from below, clear of the heading
     all.current.rotation.set(swing.x * 0.35 * quiet, pointer.x * 0.05, swing.z * 0.3 * quiet + (1 - come) * 0.22);
   });
   return (
@@ -156,8 +156,10 @@ function HangingArch({ colour, label, index }) {
     const { p } = cue("countdown");
     const come = settle(p, index * 0.13, 0.5 + index * 0.13, 1.9);
     const node = swing.current;
-    node.position.y = reach + (1 - come) * (VIEW_HEIGHT * 1.1);
-    node.rotation.set(weight.x * 1.2, s.angle + Math.sin(clock.elapsedTime * 0.5 + index) * 0.16, weight.z * 0.85 + (1 - come) * 0.5 * (index % 2 ? 1 : -1));
+    /* Swings in from its own side of the page, below the heading. */
+    const from = box.left + box.width / 2 < window.innerWidth / 2 ? -1 : 1;
+    node.position.set(from * (1 - come) * 9, reach + Math.max(0, 1 - come) * 0.8, 0.1);
+    node.rotation.set(weight.x * 1.2, s.angle + Math.sin(clock.elapsedTime * 0.5 + index) * 0.16, weight.z * 0.85 + (1 - come) * 0.9 * from);
   });
 
   return (

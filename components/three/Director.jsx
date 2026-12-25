@@ -89,7 +89,7 @@ export default function Director() {
     }
     let target = 1;
     if (wanted === stage.world) {
-      if (wanted === "palace") target = Math.max(1 - cue("intro").p, between(heroCue, 0.82, 0.93), between(hero.exit, 0.2, 0.85));
+      if (wanted === "palace") target = Math.max(1 - between(cue("intro").p, 0, 0.16), between(heroCue, 0.82, 0.93), between(hero.exit, 0.2, 0.85));
       else if (wanted === "paper") target = finale ? between(finale.enter, 0.3, 0.88) : 0;
       else target = 0;
     }

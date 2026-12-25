@@ -26,18 +26,40 @@ function Conductor() {
   useEffect(() => {
     let live = true;
     const { min, max } = getQuality().dprRange;
-    let frames = 0;
-    let since = 0;
+    let gaps = [];
+    let last = 0;
+    let lastY = 0;
+    let still = 0;
+    let trial = null; // sharpness and frame time before the latest step down
+    let settled = false;
+    /* Slow device: lower the sharpness until it is smooth. Resizing the canvas
+       costs a short pause, so this waits until everything has loaded, judges by
+       the typical frame rather than the odd slow one, and acts between scrolls. */
+    const tune = (time) => {
+      if (settled || stage.loading || time < tuneFrom) return;
+      gaps.push(time - last);
+      still = window.scrollY === lastY ? still + 1 : 0;
+      lastY = window.scrollY;
+      if (gaps.length > 90) gaps.shift();
+      if (gaps.length < 90 || still < 20) return;
+      const typical = [...gaps].sort((x, y) => x - y)[45] * 1000;
+      const { dpr } = get().viewport;
+      if (trial && typical > trial.typical * 0.9 && trial.typical < 37) {
+        /* No gain: a battery saver is holding the screen at 30. Give it back. */
+        settled = true;
+        get().setDpr(trial.dpr);
+        return;
+      }
+      if (typical < 21 || dpr <= min) return;
+      trial = { dpr, typical };
+      gaps = [];
+      get().setDpr(Math.max(min, Math.min(dpr, max) * 0.75));
+    };
+    let tuneFrom = Infinity;
     const render = (time) => {
       get().advance(time);
-      /* Slow device: lower the resolution a step at a time until it is smooth. */
-      frames += 1;
-      if (frames === 1) since = time;
-      if (frames < 45) return;
-      const fps = 44 / (time - since);
-      const { dpr } = get().viewport;
-      frames = 0;
-      if (fps < 48 && dpr > min) get().setDpr(Math.max(min, Math.min(dpr, max) * 0.88));
+      tune(time);
+      last = time;
     };
     const { gl, scene, camera } = get();
     gl.debug.checkShaderErrors = process.env.NODE_ENV === "development";
@@ -48,6 +70,7 @@ function Conductor() {
       gsap.delayedCall(0.1, () => {
         if (!live) return;
         stage.ready = true;
+        tuneFrom = gsap.ticker.time + 9;
         document.documentElement.dataset.stage = "ready";
         window.dispatchEvent(new Event("stage-ready"));
       });
@@ -80,7 +103,7 @@ export default function StageCanvas() {
         <Sky />
         <PalaceScene />
         <PaperScene />
-        <Later wait={7000}><VillageScene key="village" /></Later>
+        <Later wait={8500}><VillageScene key="village" /></Later>
         <FallingPetals />
         <GoldDust />
         <Conductor />

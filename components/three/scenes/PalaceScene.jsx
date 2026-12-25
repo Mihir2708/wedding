@@ -80,7 +80,7 @@ export default function PalaceScene() {
       <Forecourt />
       <Urns />
       <Garland strings={toran} size={0.07} active={here} grow={() => cue("intro").p * 3 - 2} />
-      <Birds active={here} />
+      <Birds from={[-13, 5, -9]} active={here} />
     </group>
   );
 }

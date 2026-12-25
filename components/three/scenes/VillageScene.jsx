@@ -369,8 +369,11 @@ function Windmill(props) {
 /** Four camels crossing the far shore in step with one another. */
 function Caravan() {
   const line = useRef(null);
-  useFrame(({ clock }) => {
-    if (here()) line.current.position.x = ((clock.elapsedTime * 0.42 + cue("finale").p * 5) % 26) - 11;
+  useFrame(({ clock, size }) => {
+    if (!here()) return;
+    /* A narrow screen sees less of the shore, so the next round starts sooner. */
+    const [span, start] = size.width < size.height * 0.8 ? [14, 3] : [26, 11];
+    line.current.position.x = ((clock.elapsedTime * 0.42 + cue("finale").p * 5) % span) - start;
   });
   return (
     <group ref={line} position={[0, 0.02, -10.2]}>
