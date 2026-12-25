@@ -1,0 +1,27 @@
+import Opening from "@/components/sections/Opening";
+import Hero from "@/components/sections/Hero";
+import Intro from "@/components/sections/Intro";
+import Events from "@/components/sections/Events";
+import Story from "@/components/sections/Story";
+import Gallery from "@/components/sections/Gallery";
+import Venue from "@/components/sections/Venue";
+import Celebration from "@/components/sections/Celebration";
+import RSVP from "@/components/sections/RSVP";
+import Closing from "@/components/sections/Closing";
+
+export default function HomePage() {
+  return (
+    <main>
+      <Opening />
+      <Hero />
+      <Intro />
+      <Events />
+      <Story />
+      <Gallery />
+      <Venue />
+      <Celebration />
+      <RSVP />
+      <Closing />
+    </main>
+  );
+}

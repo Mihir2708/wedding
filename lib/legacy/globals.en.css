@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Colors ── */
+  --color-navy-950: #060810;
+  --color-navy-900: #0a0e1a;
+  --color-navy-800: #0d1b3e;
+  --color-navy-700: #122050;
+  --color-navy-600: #1a2d6b;
+
+  --color-gold-300: #e8c97a;
+  --color-gold-400: #d4a843;
+  --color-gold-500: #c9a84c;
+  --color-gold-600: #b8972a;
+
+  --color-cream: #f5ede0;
+  --color-ivory: #fdf8f0;
+
+  /* ── Fonts ── */
+  --font-script: var(--font-great-vibes);
+  --font-display: var(--font-cinzel);
+  --font-body: var(--font-cormorant);
+  --font-devanagari: var(--font-noto-devanagari);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-navy-900);
+    color: var(--color-cream);
+    font-family: var(--font-body), Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  /* Remove default margin/padding on common elements */
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Gold horizontal rule utility */
+  .gold-rule {
+    border: none;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-gold-500),
+      transparent
+    );
+    width: 100%;
+  }
+
+  /* Sanskrit / Devanagari text */
+  .sanskrit-text {
+    font-family: var(--font-devanagari), serif;
+    color: var(--color-gold-400);
+    letter-spacing: 0.03em;
+  }
+
+  /* Section title style */
+  .section-title {
+    font-family: var(--font-display), serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+  }
+
+  /* Cinematic vignette overlay helper */
+  .vignette {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      rgba(6, 8, 16, 0.7) 100%
+    );
+  }
+}

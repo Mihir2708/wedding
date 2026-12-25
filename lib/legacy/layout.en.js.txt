@@ -1,0 +1,65 @@
+import { Great_Vibes, Cinzel, Cormorant_Garamond, Noto_Serif_Devanagari } from "next/font/google";
+import "./globals.css";
+import Navbar from "@/components/layout/Navbar";
+import siteContent from "@/lib/siteContent";
+
+/* ── Google Font declarations ── */
+const greatVibes = Great_Vibes({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-great-vibes",
+  display: "swap",
+});
+
+const cinzel = Cinzel({
+  weight: ["400", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const notoDevanagari = Noto_Serif_Devanagari({
+  weight: ["400", "500", "600"],
+  subsets: ["devanagari"],
+  variable: "--font-noto-devanagari",
+  display: "swap",
+});
+
+/* ── Metadata ── */
+export const metadata = {
+  title: siteContent.meta.title,
+  description: siteContent.meta.description,
+  metadataBase: new URL("https://devsaanvi2027.in"), // [PLACEHOLDER] replace with actual domain
+  openGraph: {
+    title: siteContent.meta.title,
+    description: siteContent.meta.description,
+    images: [{ url: siteContent.meta.ogImage }],
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }) {
+  const fontVars = [
+    greatVibes.variable,
+    cinzel.variable,
+    cormorant.variable,
+    notoDevanagari.variable,
+  ].join(" ");
+
+  return (
+    <html lang="en" className="scroll-smooth">
+      <body className={`${fontVars} antialiased`}>
+        <Navbar />
+        {children}
+      </body>
+    </html>
+  );
+}
